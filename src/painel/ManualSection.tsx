@@ -397,11 +397,17 @@ function ManualBody() {
 
       <H2>3.1 Planos disponíveis</H2>
       <Bullets
-        items={["Mensal — R$ 49,00/mês.", "Anual — R$ 39,00/mês, com compromisso de 12 meses."]}
+        items={[
+          "Mensal — R$ 59,00/mês.",
+          "Semestral — R$ 49,00/mês, com compromisso de 6 meses.",
+          "Anual — R$ 39,00/mês, com compromisso de 12 meses.",
+        ]}
       />
       <Note>
-        apesar do nome "Anual", a cobrança continua sendo feita mês a mês (R$ 39,00 por mês), e
-        não como um pagamento único por ano. O compromisso é de ficar 12 meses nesse plano.
+        apesar dos nomes "Semestral" e "Anual", a cobrança continua sendo feita mês a mês (R$
+        49,00 ou R$ 39,00 por mês), e não como um pagamento único de uma vez. O compromisso é de
+        ficar 6 ou 12 meses nesse plano — hoje isso é só um aviso, não existe um bloqueio técnico
+        que impeça cancelar antes desse prazo.
       </Note>
 
       <H2>3.2 Assinando — do teste grátis para o plano pago</H2>
@@ -411,7 +417,7 @@ function ManualBody() {
       </P>
       <Steps
         items={[
-          'Na tela de bloqueio ("Seu teste grátis acabou"), escolha o plano Mensal ou Anual.',
+          'Na tela de bloqueio ("Seu teste grátis acabou"), escolha o plano Mensal, Semestral ou Anual.',
           'Toque em "Assinar".',
           "Você é levado ao Mercado Pago para autorizar o pagamento recorrente no cartão.",
           'Volte para o app. Enquanto a confirmação não chega, aparece "Aguardando confirmação do pagamento…".',
@@ -424,21 +430,21 @@ function ManualBody() {
         o admin consegue assinar.
       </Note>
 
-      <H2>3.3 Fazendo upgrade do plano Mensal para o Anual</H2>
+      <H2>3.3 Fazendo upgrade para um plano mais longo</H2>
       <P>
-        Só é possível ir do Mensal para o Anual — não existe o caminho inverso (do Anual de volta
-        para o Mensal).
+        Só é possível subir de plano — do Mensal para o Semestral ou para o Anual, ou do Semestral
+        para o Anual. Não existe o caminho inverso (voltar para um plano mais curto).
       </P>
       <Steps
         items={[
-          'Na aba "Perfil", na seção da assinatura da plataforma, toque em "Fazer upgrade para o Anual" (só aparece se você estiver no plano Mensal e com a assinatura ativa).',
+          'Na aba "Perfil", na seção da assinatura da plataforma, toque em "Fazer upgrade para o Semestral" ou "Fazer upgrade para o Anual" (as opções mudam de acordo com o seu plano atual, e só aparecem com a assinatura ativa).',
           "Confirme o upgrade.",
         ]}
       />
       <P>
-        O upgrade não cobra nada na hora: você continua no plano Mensal até a data em que o
-        período atual termina. Só depois dessa data é que a cobrança passa a ser R$ 39,00/mês
-        automaticamente.
+        O upgrade não cobra nada na hora: você continua no plano atual até a data em que o
+        período já pago termina. Só depois dessa data é que a cobrança passa a ser pelo valor do
+        novo plano automaticamente.
       </P>
 
       <H2>3.4 Cancelando a assinatura da plataforma</H2>

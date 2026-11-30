@@ -1,14 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { createSupabaseAdmin } from "@/lib/supabase-admin.server";
-import { createPlatformPreapproval, cancelPlatformPreapproval } from "@/lib/platform-subscription.server";
+import {
+  createPlatformPreapproval,
+  cancelPlatformPreapproval,
+  type PlatformPlan,
+} from "@/lib/platform-subscription.server";
 import { mpPlatformCredentials } from "@/lib/mp-platform.server";
 
 /**
  * Chamada periodicamente por um scheduler externo (com
  * "Authorization: Bearer <CRON_SECRET>", mesmo padrão de
  * api/cron/appointment-reminders.ts). Faz manutenção periódica de assinaturas:
- *   - upgrade mensal → anual da PLATAFORMA (pending_plan_change='yearly'),
+ *   - upgrade de plano da PLATAFORMA (pending_plan_change='semiannual'|'yearly'),
  *     na data certa (current_period_ends_at)
  *   - cancelamento da assinatura da PLATAFORMA (cancel_at_period_end=true) —
  *     a preapproval já foi cancelada de verdade no Mercado Pago no momento
@@ -24,13 +28,14 @@ type UpgradeRow = {
   id: string;
   subscription_id: string | null;
   mp_payer_email: string | null;
+  pending_plan_change: PlatformPlan;
 };
 
 async function processUpgrades(admin: Admin, nowIso: string, requestUrl: string) {
   const { data, error } = await admin
     .from("barbershops")
-    .select("id, subscription_id, mp_payer_email")
-    .eq("pending_plan_change", "yearly")
+    .select("id, subscription_id, mp_payer_email, pending_plan_change")
+    .in("pending_plan_change", ["semiannual", "yearly"])
     .eq("subscription_status", "active")
     .lte("current_period_ends_at", nowIso);
   if (error) {
@@ -52,13 +57,14 @@ async function processUpgrades(admin: Admin, nowIso: string, requestUrl: string)
 
     const created = await createPlatformPreapproval({
       barbershopId: row.id,
-      plan: "yearly",
+      plan: row.pending_plan_change,
       payerEmail,
       requestUrl,
     });
     if (!created.ok) {
-      console.error("process-plan-changes: falha ao criar preapproval anual", {
+      console.error("process-plan-changes: falha ao criar preapproval do novo plano", {
         id: row.id,
+        plan: row.pending_plan_change,
         error: created.error,
       });
       failed += 1;
@@ -69,11 +75,11 @@ async function processUpgrades(admin: Admin, nowIso: string, requestUrl: string)
       .from("barbershops")
       .update({
         subscription_id: created.preapprovalId,
-        subscription_plan: "yearly",
+        subscription_plan: row.pending_plan_change,
         pending_plan_change: null,
       })
       .eq("id", row.id)
-      .eq("pending_plan_change", "yearly")
+      .eq("pending_plan_change", row.pending_plan_change)
       .select("id");
     const committed = Array.isArray(updatedRows) && updatedRows.length > 0;
 

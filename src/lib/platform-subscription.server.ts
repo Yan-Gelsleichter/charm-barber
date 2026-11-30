@@ -8,11 +8,25 @@ import { mpPlatformCredentials } from "@/lib/mp-platform.server";
 import { mpNotificationUrl } from "@/lib/mp-webhook.server";
 import { publicOrigin } from "@/lib/app-origin.server";
 
-export type PlatformPlan = "monthly" | "yearly";
+export type PlatformPlan = "monthly" | "semiannual" | "yearly";
 
 export const PLATFORM_PLAN_PRICES: Record<PlatformPlan, number> = {
-  monthly: 49,
+  monthly: 59,
+  semiannual: 49,
   yearly: 39,
+};
+
+/** Ordem de "quanto maior, mais caro por mês fica mais barato" — upgrade só pode subir nessa ordem. */
+export const PLATFORM_PLAN_RANK: Record<PlatformPlan, number> = {
+  monthly: 0,
+  semiannual: 1,
+  yearly: 2,
+};
+
+const PLATFORM_PLAN_REASON: Record<PlatformPlan, string> = {
+  monthly: "Barber Connect — Plano Mensal",
+  semiannual: "Barber Connect — Plano Semestral",
+  yearly: "Barber Connect — Plano Anual",
 };
 
 const EXTERNAL_REF_PREFIX = "platform-sub:";
@@ -43,7 +57,7 @@ export async function createPlatformPreapproval(params: {
 
   const origin = publicOrigin(params.requestUrl);
   const body = {
-    reason: params.plan === "yearly" ? "Barber Connect — Plano Anual" : "Barber Connect — Plano Mensal",
+    reason: PLATFORM_PLAN_REASON[params.plan],
     external_reference: platformExternalRef(params.barbershopId),
     payer_email: params.payerEmail,
     back_url: `${origin}/painel`,

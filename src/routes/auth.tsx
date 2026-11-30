@@ -58,7 +58,12 @@ const signInSchema = z.object({
 const KNOWN_BARBER_DEVICE_KEY = "known_barber_device";
 
 const TRIAL_PLANS: { label: string; price: number; caption?: string }[] = [
-  { label: "Mensal", price: 49 },
+  { label: "Mensal", price: 59 },
+  {
+    label: "Semestral",
+    price: 49,
+    caption: "equivalente a R$ 294,00 a cada 6 meses · compromisso de 6 meses",
+  },
   { label: "Anual", price: 39, caption: "equivalente a R$ 468,00/ano · compromisso de 12 meses" },
 ];
 
@@ -424,7 +429,7 @@ function AuthPage() {
       </Dialog>
 
       <Dialog open={showTrialModal} onOpenChange={setShowTrialModal}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-md">
+        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Teste grátis por 7 dias</DialogTitle>
             <DialogDescription>
@@ -433,7 +438,7 @@ function AuthPage() {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-3 gap-2">
             {TRIAL_PLANS.map((plan) => (
               <div key={plan.label} className="surface p-3">
                 <p className="text-sm font-semibold">{plan.label}</p>

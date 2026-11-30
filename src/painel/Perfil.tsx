@@ -841,32 +841,50 @@ const SUBSCRIPTION_STATUS_LABEL: Record<string, string> = {
 };
 
 const PLATFORM_PLAN_LABEL: Record<string, string> = {
-  monthly: "Mensal (R$ 49,00/mês)",
+  monthly: "Mensal (R$ 59,00/mês)",
+  semiannual: "Semestral (R$ 49,00/mês)",
   yearly: "Anual (R$ 39,00/mês)",
+};
+
+const PLATFORM_PLAN_PRICE: Record<string, number> = {
+  monthly: 59,
+  semiannual: 49,
+  yearly: 39,
+};
+
+const PLATFORM_UPGRADE_TARGETS: Record<string, { plan: "semiannual" | "yearly"; label: string }[]> = {
+  monthly: [
+    { plan: "semiannual", label: "Fazer upgrade para o Semestral" },
+    { plan: "yearly", label: "Fazer upgrade para o Anual" },
+  ],
+  semiannual: [{ plan: "yearly", label: "Fazer upgrade para o Anual" }],
 };
 
 function AssinaturaPlataformaSection({ barbershopId }: { barbershopId: string }) {
   const qc = useQueryClient();
   const statusQ = useSubscriptionStatusQuery(barbershopId);
-  const [confirmingUpgrade, setConfirmingUpgrade] = useState(false);
+  const [confirmingUpgradeTarget, setConfirmingUpgradeTarget] = useState<"semiannual" | "yearly" | null>(
+    null,
+  );
   const [confirmingCancel, setConfirmingCancel] = useState(false);
 
   const invalidateStatus = () => qc.invalidateQueries({ queryKey: ["subscription-status", barbershopId] });
 
   const upgrade = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (targetPlan: "semiannual" | "yearly") => {
       const session = (await supabase.auth.getSession()).data.session;
       const result = await postPublicApi<{
         ok?: boolean;
         already_scheduled?: boolean;
         error?: string;
-      }>("/api/public/platform-subscription-upgrade", {}, session?.access_token);
+      }>("/api/public/platform-subscription-upgrade", { target_plan: targetPlan }, session?.access_token);
       if (!result?.ok) throw new Error(result?.error ?? "Não foi possível agendar o upgrade.");
       return result;
     },
-    onSuccess: () => {
-      toast.success("Upgrade para o anual agendado!");
-      setConfirmingUpgrade(false);
+    onSuccess: (_result, targetPlan) => {
+      const planName = targetPlan === "semiannual" ? "Semestral" : "Anual";
+      toast.success(`Upgrade para o ${planName} agendado!`);
+      setConfirmingUpgradeTarget(null);
       invalidateStatus();
     },
     onError: (e: Error) => toast.error(e.message),
@@ -960,25 +978,30 @@ function AssinaturaPlataformaSection({ barbershopId }: { barbershopId: string })
             </div>
           ) : (
             <>
-              {data.pending_plan_change === "yearly" ? (
+              {data.pending_plan_change ? (
                 <p className="rounded-xl border border-border bg-secondary/40 p-3 text-xs text-muted-foreground">
-                  Upgrade para o plano anual ({brl(39)}/mês) agendado para{" "}
+                  Upgrade para o plano{" "}
+                  {PLATFORM_PLAN_LABEL[data.pending_plan_change]?.split(" (")[0] ?? data.pending_plan_change} (
+                  {brl(PLATFORM_PLAN_PRICE[data.pending_plan_change] ?? 0)}/mês) agendado para{" "}
                   {data.current_period_ends_at ? fmtDate(data.current_period_ends_at) : "o fim do período atual"}
                   . Nenhuma cobrança extra acontece até lá.
                 </p>
-              ) : data.subscription_plan === "monthly" && data.subscription_status === "active" ? (
-                confirmingUpgrade ? (
+              ) : data.subscription_status === "active" &&
+                data.subscription_plan &&
+                PLATFORM_UPGRADE_TARGETS[data.subscription_plan] ? (
+                confirmingUpgradeTarget ? (
                   <div className="space-y-2 rounded-xl border border-border bg-secondary/40 p-3">
                     <p className="text-xs text-muted-foreground">
                       Seu plano atual continua até{" "}
                       {data.current_period_ends_at ? fmtDate(data.current_period_ends_at) : "o fim do período atual"}
-                      . Depois disso você passa a pagar {brl(39)}/mês automaticamente.
+                      . Depois disso você passa a pagar {brl(PLATFORM_PLAN_PRICE[confirmingUpgradeTarget])}/mês
+                      automaticamente.
                     </p>
                     <div className="flex gap-2">
                       <Button
                         size="sm"
                         variant="hero"
-                        onClick={() => upgrade.mutate()}
+                        onClick={() => upgrade.mutate(confirmingUpgradeTarget)}
                         disabled={upgrade.isPending}
                       >
                         {upgrade.isPending ? <Loader2 className="animate-spin" /> : "Confirmar upgrade"}
@@ -986,7 +1009,7 @@ function AssinaturaPlataformaSection({ barbershopId }: { barbershopId: string })
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() => setConfirmingUpgrade(false)}
+                        onClick={() => setConfirmingUpgradeTarget(null)}
                         disabled={upgrade.isPending}
                       >
                         Voltar
@@ -994,9 +1017,17 @@ function AssinaturaPlataformaSection({ barbershopId }: { barbershopId: string })
                     </div>
                   </div>
                 ) : (
-                  <Button variant="outline" onClick={() => setConfirmingUpgrade(true)}>
-                    Fazer upgrade para o Anual
-                  </Button>
+                  <div className="flex flex-wrap gap-2">
+                    {PLATFORM_UPGRADE_TARGETS[data.subscription_plan].map((target) => (
+                      <Button
+                        key={target.plan}
+                        variant="outline"
+                        onClick={() => setConfirmingUpgradeTarget(target.plan)}
+                      >
+                        {target.label}
+                      </Button>
+                    ))}
+                  </div>
                 )
               ) : null}
 

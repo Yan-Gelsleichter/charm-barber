@@ -75,7 +75,7 @@ export const Route = createFileRoute("/api/public/platform-subscription-reactiva
             return json({ error: "O período já terminou. Assine novamente para continuar." }, 409);
           }
           const plan = shopRow.subscription_plan as PlatformPlan | null;
-          if (plan !== "monthly" && plan !== "yearly") {
+          if (plan !== "monthly" && plan !== "semiannual" && plan !== "yearly") {
             return json({ error: "Não foi possível identificar o plano anterior." }, 500);
           }
 

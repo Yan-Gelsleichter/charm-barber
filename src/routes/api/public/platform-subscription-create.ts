@@ -12,7 +12,7 @@ import { createPlatformPreapproval, cancelPlatformPreapproval } from "@/lib/plat
  */
 
 const requestSchema = z.object({
-  plan: z.enum(["monthly", "yearly"]),
+  plan: z.enum(["monthly", "semiannual", "yearly"]),
 });
 
 const CORS_HEADERS = {

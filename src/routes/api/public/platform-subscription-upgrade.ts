@@ -1,13 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod";
 
 import { createSupabaseAdmin } from "@/lib/supabase-admin.server";
+import { PLATFORM_PLAN_RANK, type PlatformPlan } from "@/lib/platform-subscription.server";
 
 /**
- * Agenda o upgrade mensal → anual: SEM chamar o Mercado Pago agora, só grava
- * a intenção (pending_plan_change). A troca de verdade (cancelar a mensal,
- * criar a anual) acontece depois, quando current_period_ends_at chegar, via
+ * Agenda o upgrade pra um plano mais caro-por-mês (mensal → semestral/anual,
+ * ou semestral → anual): SEM chamar o Mercado Pago agora, só grava a intenção
+ * (pending_plan_change). A troca de verdade (cancelar o plano atual, criar o
+ * novo) acontece depois, quando current_period_ends_at chegar, via
  * api/cron/process-plan-changes.ts.
  */
+
+const requestSchema = z.object({
+  target_plan: z.enum(["semiannual", "yearly"]),
+});
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -29,6 +36,10 @@ export const Route = createFileRoute("/api/public/platform-subscription-upgrade"
       OPTIONS: async () => new Response(null, { status: 204, headers: CORS_HEADERS }),
       POST: async ({ request }) => {
         try {
+          const parsed = requestSchema.safeParse(await request.json().catch(() => null));
+          if (!parsed.success) return json({ error: "Plano inválido." }, 400);
+          const targetPlan = parsed.data.target_plan;
+
           const admin = createSupabaseAdmin();
           if (!admin) return json({ error: "Serviço temporariamente indisponível." }, 503);
 
@@ -66,19 +77,23 @@ export const Route = createFileRoute("/api/public/platform-subscription-upgrade"
               }
             | null;
 
-          if (shopRow?.pending_plan_change === "yearly") {
+          if (shopRow?.pending_plan_change) {
             return json({ ok: true, already_scheduled: true, effective_at: shopRow.current_period_ends_at });
           }
           if (shopRow?.subscription_status !== "active") {
             return json({ error: "Sua assinatura precisa estar ativa para fazer upgrade." }, 409);
           }
-          if (shopRow?.subscription_plan !== "monthly") {
-            return json({ error: "Você já está no plano anual." }, 409);
+          const currentPlan = shopRow?.subscription_plan as PlatformPlan | null;
+          if (!currentPlan || !(currentPlan in PLATFORM_PLAN_RANK)) {
+            return json({ error: "Não foi possível identificar seu plano atual." }, 409);
+          }
+          if (PLATFORM_PLAN_RANK[targetPlan] <= PLATFORM_PLAN_RANK[currentPlan]) {
+            return json({ error: "Só é possível fazer upgrade para um plano mais longo." }, 409);
           }
 
           const { error: updateError } = await admin
             .from("barbershops")
-            .update({ pending_plan_change: "yearly" })
+            .update({ pending_plan_change: targetPlan })
             .eq("id", barbershopId);
           if (updateError) {
             console.error("Upgrade de assinatura: falha ao agendar", updateError);

@@ -721,10 +721,15 @@ const SUBSCRIPTION_GATE_COPY: Record<
 };
 
 const PLATFORM_PLAN_INFO: Record<
-  "monthly" | "yearly",
+  "monthly" | "semiannual" | "yearly",
   { label: string; price: number; caption?: string }
 > = {
-  monthly: { label: "Mensal", price: 49, caption: "Cobrança recorrente, renova automático" },
+  monthly: { label: "Mensal", price: 59, caption: "Cobrança recorrente, renova automático" },
+  semiannual: {
+    label: "Semestral",
+    price: 49,
+    caption: "equivalente a R$ 294,00 a cada 6 meses · compromisso de 6 meses",
+  },
   yearly: {
     label: "Anual",
     price: 39,
@@ -836,7 +841,7 @@ function SubscriptionBlockedScreen({
   const [showPlansAnyway, setShowPlansAnyway] = useState(false);
 
   const subscribe = useMutation({
-    mutationFn: async (plan: "monthly" | "yearly") => {
+    mutationFn: async (plan: "monthly" | "semiannual" | "yearly") => {
       const result = await postPublicApi<{ init_point?: string }>(
         "/api/public/platform-subscription-create",
         { plan },
@@ -852,7 +857,7 @@ function SubscriptionBlockedScreen({
   });
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center px-5 py-20 text-center">
+    <div className="mx-auto flex min-h-screen max-w-2xl flex-col items-center justify-center px-5 py-20 text-center">
       {newShopNotice && onDismissNewShopNotice && (
         <div className="mb-6 w-full">
           <NewShopNotice onDismiss={onDismissNewShopNotice} />
@@ -894,7 +899,7 @@ function SubscriptionBlockedScreen({
           </button>
         </div>
       ) : (
-        <div className="mt-6 grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="mt-6 grid w-full grid-cols-1 gap-3 sm:grid-cols-3">
           {(Object.keys(PLATFORM_PLAN_INFO) as (keyof typeof PLATFORM_PLAN_INFO)[]).map((plan) => {
             const info = PLATFORM_PLAN_INFO[plan];
             return (
