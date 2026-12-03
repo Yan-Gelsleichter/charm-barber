@@ -20,6 +20,7 @@ import { brl, fmtDate, capitalizeWords } from "@/lib/format";
 import { useSubscriptionStatusQuery } from "@/hooks/use-subscription-gate";
 import { ExcluirContaSection } from "@/components/ExcluirContaSection";
 import { ManualSection } from "@/painel/ManualSection";
+import { useShouldUsePlayBilling } from "@/lib/android-app";
 import { BG_PLAIN, DEFAULT_HOME_BG, PRESET_BACKGROUNDS } from "@/lib/backgrounds";
 import { cn } from "@/lib/utils";
 
@@ -862,6 +863,7 @@ const PLATFORM_UPGRADE_TARGETS: Record<string, { plan: "semiannual" | "yearly"; 
 
 function AssinaturaPlataformaSection({ barbershopId }: { barbershopId: string }) {
   const qc = useQueryClient();
+  const showPlayBilling = useShouldUsePlayBilling();
   const statusQ = useSubscriptionStatusQuery(barbershopId);
   const [confirmingUpgradeTarget, setConfirmingUpgradeTarget] = useState<"semiannual" | "yearly" | null>(
     null,
@@ -945,7 +947,7 @@ function AssinaturaPlataformaSection({ barbershopId }: { barbershopId: string })
               {SUBSCRIPTION_STATUS_LABEL[data.subscription_status ?? "trial"] ?? data.subscription_status}
             </span>
           </p>
-          {data.subscription_plan && (
+          {!showPlayBilling && data.subscription_plan && (
             <p className="text-sm text-muted-foreground">
               Plano:{" "}
               <span className="font-medium text-foreground">
@@ -967,18 +969,20 @@ function AssinaturaPlataformaSection({ barbershopId }: { barbershopId: string })
                 {data.current_period_ends_at ? fmtDate(data.current_period_ends_at) : "o fim do período atual"}
                 . Depois disso o painel fica bloqueado até uma nova assinatura.
               </p>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => reactivate.mutate()}
-                disabled={reactivate.isPending}
-              >
-                {reactivate.isPending ? <Loader2 className="animate-spin" /> : "Desfazer cancelamento"}
-              </Button>
+              {!showPlayBilling && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => reactivate.mutate()}
+                  disabled={reactivate.isPending}
+                >
+                  {reactivate.isPending ? <Loader2 className="animate-spin" /> : "Desfazer cancelamento"}
+                </Button>
+              )}
             </div>
           ) : (
             <>
-              {data.pending_plan_change ? (
+              {showPlayBilling ? null : data.pending_plan_change ? (
                 <p className="rounded-xl border border-border bg-secondary/40 p-3 text-xs text-muted-foreground">
                   Upgrade para o plano{" "}
                   {PLATFORM_PLAN_LABEL[data.pending_plan_change]?.split(" (")[0] ?? data.pending_plan_change} (
