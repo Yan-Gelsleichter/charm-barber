@@ -45,6 +45,8 @@ import { BrandMark, BrandLoadingScreen } from "@/components/Brand";
 import { AppBackground } from "@/components/AppBackground";
 import { backgroundUrl, BG_PLAIN, DEFAULT_HOME_BG } from "@/lib/backgrounds";
 import { Button } from "@/components/ui/button";
+import { GooglePlayPlanPicker } from "@/components/GooglePlayPlanPicker";
+import { useShouldUsePlayBilling } from "@/lib/android-app";
 import { cn } from "@/lib/utils";
 import { brl } from "@/lib/format";
 import { postPublicApi } from "@/lib/api-fetch";
@@ -831,6 +833,7 @@ function SubscriptionBlockedScreen({
   const copy = SUBSCRIPTION_GATE_COPY[reason];
   const Icon = copy.icon;
   const isAlert = copy.tone === "alert";
+  const showPlayBilling = useShouldUsePlayBilling();
 
   // Só ambíguo pro caso de trial nunca assinado (ou o convite direto do
   // "Assinar agora" no cadastro): subscription_id fica preso no último valor
@@ -874,14 +877,18 @@ function SubscriptionBlockedScreen({
       </div>
       <h1 className="mt-4 text-xl font-semibold">{copy.title}</h1>
       <p className="mt-2 text-sm text-muted-foreground">{copy.message}</p>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Cancele sua assinatura sem complicações, direto no app.
-      </p>
+      {!showPlayBilling && (
+        <p className="mt-1 text-sm text-muted-foreground">
+          Cancele sua assinatura sem complicações, direto no app.
+        </p>
+      )}
 
       {!isAdmin ? (
         <p className="mt-6 rounded-xl border border-border bg-secondary/40 p-4 text-sm text-muted-foreground">
           Peça para o administrador da barbearia regularizar a assinatura.
         </p>
+      ) : showPlayBilling ? (
+        <GooglePlayPlanPicker accessToken={accessToken} />
       ) : awaitingConfirmation && !showPlansAnyway ? (
         <div className="mt-6 w-full rounded-xl border border-border bg-secondary/40 p-4">
           <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground" />

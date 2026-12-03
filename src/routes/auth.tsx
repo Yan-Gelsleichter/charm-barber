@@ -38,6 +38,8 @@ import { BrandTitle } from "@/components/Brand";
 import { EmailInput } from "@/components/EmailInput";
 import { PasswordInput } from "@/components/PasswordInput";
 import { PhoneInput } from "@/components/PhoneInput";
+import { AndroidBillingNotice } from "@/components/AndroidBillingNotice";
+import { useShouldUsePlayBilling } from "@/lib/android-app";
 import { brl, phoneDigits } from "@/lib/format";
 
 export const Route = createFileRoute("/auth")({
@@ -96,6 +98,7 @@ function AuthPage() {
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [resetEmail, setResetEmail] = useState("");
   const [sendingReset, setSendingReset] = useState(false);
+  const showPlayBilling = useShouldUsePlayBilling();
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -438,20 +441,24 @@ function AuthPage() {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="grid grid-cols-3 gap-2">
-            {TRIAL_PLANS.map((plan) => (
-              <div key={plan.label} className="surface p-3">
-                <p className="text-sm font-semibold">{plan.label}</p>
-                <p className="brand-text mt-1 text-lg font-bold">
-                  {brl(plan.price)}
-                  <span className="text-xs font-normal text-muted-foreground">/mês</span>
-                </p>
-                {plan.caption && (
-                  <p className="mt-1 text-[11px] text-muted-foreground">{plan.caption}</p>
-                )}
-              </div>
-            ))}
-          </div>
+          {showPlayBilling ? (
+            <AndroidBillingNotice />
+          ) : (
+            <div className="grid grid-cols-3 gap-2">
+              {TRIAL_PLANS.map((plan) => (
+                <div key={plan.label} className="surface p-3">
+                  <p className="text-sm font-semibold">{plan.label}</p>
+                  <p className="brand-text mt-1 text-lg font-bold">
+                    {brl(plan.price)}
+                    <span className="text-xs font-normal text-muted-foreground">/mês</span>
+                  </p>
+                  {plan.caption && (
+                    <p className="mt-1 text-[11px] text-muted-foreground">{plan.caption}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
 
           <div>
             <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -471,11 +478,13 @@ function AuthPage() {
             <Button asChild variant="hero" size="lg" className="w-full">
               <Link to="/comecar">Continuar com teste grátis</Link>
             </Button>
-            <Button asChild variant="outline" size="lg" className="w-full">
-              <Link to="/comecar" search={{ intent: "assinar" }}>
-                Assinar agora
-              </Link>
-            </Button>
+            {!showPlayBilling && (
+              <Button asChild variant="outline" size="lg" className="w-full">
+                <Link to="/comecar" search={{ intent: "assinar" }}>
+                  Assinar agora
+                </Link>
+              </Button>
+            )}
           </div>
         </DialogContent>
       </Dialog>
