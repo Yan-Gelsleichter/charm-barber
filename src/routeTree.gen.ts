@@ -28,6 +28,7 @@ import { Route as PedidoConfirmadoOrderIdRouteImport } from './routes/pedido-con
 import { Route as ProdutosBarbershopIdRouteImport } from './routes/produtos.$barbershopId'
 import { Route as ApiCronAppointmentRemindersRouteImport } from './routes/api/cron/appointment-reminders'
 import { Route as ApiCronProcessPlanChangesRouteImport } from './routes/api/cron/process-plan-changes'
+import { Route as ApiGooglePlayBillingWebhookRouteImport } from './routes/api/google/play-billing-webhook'
 import { Route as ApiPublicAccountDeleteRouteImport } from './routes/api/public/account-delete'
 import { Route as ApiPublicAppointmentConfirmAttendanceRouteImport } from './routes/api/public/appointment-confirm-attendance'
 import { Route as ApiPublicAppointmentCreateRouteImport } from './routes/api/public/appointment-create'
@@ -57,6 +58,7 @@ import { Route as ApiPublicMercadopagoSyncRouteImport } from './routes/api/publi
 import { Route as ApiPublicMercadopagoWebhookRouteImport } from './routes/api/public/mercadopago-webhook'
 import { Route as ApiPublicPlatformSubscriptionCancelRouteImport } from './routes/api/public/platform-subscription-cancel'
 import { Route as ApiPublicPlatformSubscriptionCreateRouteImport } from './routes/api/public/platform-subscription-create'
+import { Route as ApiPublicPlatformSubscriptionGoogleConfirmRouteImport } from './routes/api/public/platform-subscription-google-confirm'
 import { Route as ApiPublicPlatformSubscriptionReactivateRouteImport } from './routes/api/public/platform-subscription-reactivate'
 import { Route as ApiPublicPlatformSubscriptionUpgradeRouteImport } from './routes/api/public/platform-subscription-upgrade'
 import { Route as ApiPublicProductOrderCreateRouteImport } from './routes/api/public/product-order-create'
@@ -164,6 +166,12 @@ const ApiCronProcessPlanChangesRoute =
   ApiCronProcessPlanChangesRouteImport.update({
     id: '/api/cron/process-plan-changes',
     path: '/api/cron/process-plan-changes',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiGooglePlayBillingWebhookRoute =
+  ApiGooglePlayBillingWebhookRouteImport.update({
+    id: '/api/google/play-billing-webhook',
+    path: '/api/google/play-billing-webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicAccountDeleteRoute = ApiPublicAccountDeleteRouteImport.update({
@@ -337,6 +345,12 @@ const ApiPublicPlatformSubscriptionCreateRoute =
     path: '/api/public/platform-subscription-create',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicPlatformSubscriptionGoogleConfirmRoute =
+  ApiPublicPlatformSubscriptionGoogleConfirmRouteImport.update({
+    id: '/api/public/platform-subscription-google-confirm',
+    path: '/api/public/platform-subscription-google-confirm',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicPlatformSubscriptionReactivateRoute =
   ApiPublicPlatformSubscriptionReactivateRouteImport.update({
     id: '/api/public/platform-subscription-reactivate',
@@ -411,6 +425,7 @@ export interface FileRoutesByFullPath {
   '/produtos/$barbershopId': typeof ProdutosBarbershopIdRoute
   '/api/cron/appointment-reminders': typeof ApiCronAppointmentRemindersRoute
   '/api/cron/process-plan-changes': typeof ApiCronProcessPlanChangesRoute
+  '/api/google/play-billing-webhook': typeof ApiGooglePlayBillingWebhookRoute
   '/api/public/account-delete': typeof ApiPublicAccountDeleteRoute
   '/api/public/appointment-confirm-attendance': typeof ApiPublicAppointmentConfirmAttendanceRoute
   '/api/public/appointment-create': typeof ApiPublicAppointmentCreateRoute
@@ -440,6 +455,7 @@ export interface FileRoutesByFullPath {
   '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
   '/api/public/platform-subscription-cancel': typeof ApiPublicPlatformSubscriptionCancelRoute
   '/api/public/platform-subscription-create': typeof ApiPublicPlatformSubscriptionCreateRoute
+  '/api/public/platform-subscription-google-confirm': typeof ApiPublicPlatformSubscriptionGoogleConfirmRoute
   '/api/public/platform-subscription-reactivate': typeof ApiPublicPlatformSubscriptionReactivateRoute
   '/api/public/platform-subscription-upgrade': typeof ApiPublicPlatformSubscriptionUpgradeRoute
   '/api/public/product-order-create': typeof ApiPublicProductOrderCreateRoute
@@ -470,6 +486,7 @@ export interface FileRoutesByTo {
   '/produtos/$barbershopId': typeof ProdutosBarbershopIdRoute
   '/api/cron/appointment-reminders': typeof ApiCronAppointmentRemindersRoute
   '/api/cron/process-plan-changes': typeof ApiCronProcessPlanChangesRoute
+  '/api/google/play-billing-webhook': typeof ApiGooglePlayBillingWebhookRoute
   '/api/public/account-delete': typeof ApiPublicAccountDeleteRoute
   '/api/public/appointment-confirm-attendance': typeof ApiPublicAppointmentConfirmAttendanceRoute
   '/api/public/appointment-create': typeof ApiPublicAppointmentCreateRoute
@@ -499,6 +516,7 @@ export interface FileRoutesByTo {
   '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
   '/api/public/platform-subscription-cancel': typeof ApiPublicPlatformSubscriptionCancelRoute
   '/api/public/platform-subscription-create': typeof ApiPublicPlatformSubscriptionCreateRoute
+  '/api/public/platform-subscription-google-confirm': typeof ApiPublicPlatformSubscriptionGoogleConfirmRoute
   '/api/public/platform-subscription-reactivate': typeof ApiPublicPlatformSubscriptionReactivateRoute
   '/api/public/platform-subscription-upgrade': typeof ApiPublicPlatformSubscriptionUpgradeRoute
   '/api/public/product-order-create': typeof ApiPublicProductOrderCreateRoute
@@ -530,6 +548,7 @@ export interface FileRoutesById {
   '/produtos/$barbershopId': typeof ProdutosBarbershopIdRoute
   '/api/cron/appointment-reminders': typeof ApiCronAppointmentRemindersRoute
   '/api/cron/process-plan-changes': typeof ApiCronProcessPlanChangesRoute
+  '/api/google/play-billing-webhook': typeof ApiGooglePlayBillingWebhookRoute
   '/api/public/account-delete': typeof ApiPublicAccountDeleteRoute
   '/api/public/appointment-confirm-attendance': typeof ApiPublicAppointmentConfirmAttendanceRoute
   '/api/public/appointment-create': typeof ApiPublicAppointmentCreateRoute
@@ -559,6 +578,7 @@ export interface FileRoutesById {
   '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
   '/api/public/platform-subscription-cancel': typeof ApiPublicPlatformSubscriptionCancelRoute
   '/api/public/platform-subscription-create': typeof ApiPublicPlatformSubscriptionCreateRoute
+  '/api/public/platform-subscription-google-confirm': typeof ApiPublicPlatformSubscriptionGoogleConfirmRoute
   '/api/public/platform-subscription-reactivate': typeof ApiPublicPlatformSubscriptionReactivateRoute
   '/api/public/platform-subscription-upgrade': typeof ApiPublicPlatformSubscriptionUpgradeRoute
   '/api/public/product-order-create': typeof ApiPublicProductOrderCreateRoute
@@ -591,6 +611,7 @@ export interface FileRouteTypes {
     | '/produtos/$barbershopId'
     | '/api/cron/appointment-reminders'
     | '/api/cron/process-plan-changes'
+    | '/api/google/play-billing-webhook'
     | '/api/public/account-delete'
     | '/api/public/appointment-confirm-attendance'
     | '/api/public/appointment-create'
@@ -620,6 +641,7 @@ export interface FileRouteTypes {
     | '/api/public/mercadopago-webhook'
     | '/api/public/platform-subscription-cancel'
     | '/api/public/platform-subscription-create'
+    | '/api/public/platform-subscription-google-confirm'
     | '/api/public/platform-subscription-reactivate'
     | '/api/public/platform-subscription-upgrade'
     | '/api/public/product-order-create'
@@ -650,6 +672,7 @@ export interface FileRouteTypes {
     | '/produtos/$barbershopId'
     | '/api/cron/appointment-reminders'
     | '/api/cron/process-plan-changes'
+    | '/api/google/play-billing-webhook'
     | '/api/public/account-delete'
     | '/api/public/appointment-confirm-attendance'
     | '/api/public/appointment-create'
@@ -679,6 +702,7 @@ export interface FileRouteTypes {
     | '/api/public/mercadopago-webhook'
     | '/api/public/platform-subscription-cancel'
     | '/api/public/platform-subscription-create'
+    | '/api/public/platform-subscription-google-confirm'
     | '/api/public/platform-subscription-reactivate'
     | '/api/public/platform-subscription-upgrade'
     | '/api/public/product-order-create'
@@ -709,6 +733,7 @@ export interface FileRouteTypes {
     | '/produtos/$barbershopId'
     | '/api/cron/appointment-reminders'
     | '/api/cron/process-plan-changes'
+    | '/api/google/play-billing-webhook'
     | '/api/public/account-delete'
     | '/api/public/appointment-confirm-attendance'
     | '/api/public/appointment-create'
@@ -738,6 +763,7 @@ export interface FileRouteTypes {
     | '/api/public/mercadopago-webhook'
     | '/api/public/platform-subscription-cancel'
     | '/api/public/platform-subscription-create'
+    | '/api/public/platform-subscription-google-confirm'
     | '/api/public/platform-subscription-reactivate'
     | '/api/public/platform-subscription-upgrade'
     | '/api/public/product-order-create'
@@ -769,6 +795,7 @@ export interface RootRouteChildren {
   ProdutosBarbershopIdRoute: typeof ProdutosBarbershopIdRoute
   ApiCronAppointmentRemindersRoute: typeof ApiCronAppointmentRemindersRoute
   ApiCronProcessPlanChangesRoute: typeof ApiCronProcessPlanChangesRoute
+  ApiGooglePlayBillingWebhookRoute: typeof ApiGooglePlayBillingWebhookRoute
   ApiPublicAccountDeleteRoute: typeof ApiPublicAccountDeleteRoute
   ApiPublicAppointmentConfirmAttendanceRoute: typeof ApiPublicAppointmentConfirmAttendanceRoute
   ApiPublicAppointmentCreateRoute: typeof ApiPublicAppointmentCreateRoute
@@ -798,6 +825,7 @@ export interface RootRouteChildren {
   ApiPublicMercadopagoWebhookRoute: typeof ApiPublicMercadopagoWebhookRoute
   ApiPublicPlatformSubscriptionCancelRoute: typeof ApiPublicPlatformSubscriptionCancelRoute
   ApiPublicPlatformSubscriptionCreateRoute: typeof ApiPublicPlatformSubscriptionCreateRoute
+  ApiPublicPlatformSubscriptionGoogleConfirmRoute: typeof ApiPublicPlatformSubscriptionGoogleConfirmRoute
   ApiPublicPlatformSubscriptionReactivateRoute: typeof ApiPublicPlatformSubscriptionReactivateRoute
   ApiPublicPlatformSubscriptionUpgradeRoute: typeof ApiPublicPlatformSubscriptionUpgradeRoute
   ApiPublicProductOrderCreateRoute: typeof ApiPublicProductOrderCreateRoute
@@ -942,6 +970,13 @@ declare module '@tanstack/react-router' {
       path: '/api/cron/process-plan-changes'
       fullPath: '/api/cron/process-plan-changes'
       preLoaderRoute: typeof ApiCronProcessPlanChangesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/google/play-billing-webhook': {
+      id: '/api/google/play-billing-webhook'
+      path: '/api/google/play-billing-webhook'
+      fullPath: '/api/google/play-billing-webhook'
+      preLoaderRoute: typeof ApiGooglePlayBillingWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/account-delete': {
@@ -1147,6 +1182,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPlatformSubscriptionCreateRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/platform-subscription-google-confirm': {
+      id: '/api/public/platform-subscription-google-confirm'
+      path: '/api/public/platform-subscription-google-confirm'
+      fullPath: '/api/public/platform-subscription-google-confirm'
+      preLoaderRoute: typeof ApiPublicPlatformSubscriptionGoogleConfirmRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/platform-subscription-reactivate': {
       id: '/api/public/platform-subscription-reactivate'
       path: '/api/public/platform-subscription-reactivate'
@@ -1234,6 +1276,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProdutosBarbershopIdRoute: ProdutosBarbershopIdRoute,
   ApiCronAppointmentRemindersRoute: ApiCronAppointmentRemindersRoute,
   ApiCronProcessPlanChangesRoute: ApiCronProcessPlanChangesRoute,
+  ApiGooglePlayBillingWebhookRoute: ApiGooglePlayBillingWebhookRoute,
   ApiPublicAccountDeleteRoute: ApiPublicAccountDeleteRoute,
   ApiPublicAppointmentConfirmAttendanceRoute:
     ApiPublicAppointmentConfirmAttendanceRoute,
@@ -1269,6 +1312,8 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPublicPlatformSubscriptionCancelRoute,
   ApiPublicPlatformSubscriptionCreateRoute:
     ApiPublicPlatformSubscriptionCreateRoute,
+  ApiPublicPlatformSubscriptionGoogleConfirmRoute:
+    ApiPublicPlatformSubscriptionGoogleConfirmRoute,
   ApiPublicPlatformSubscriptionReactivateRoute:
     ApiPublicPlatformSubscriptionReactivateRoute,
   ApiPublicPlatformSubscriptionUpgradeRoute:
@@ -1284,13 +1329,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

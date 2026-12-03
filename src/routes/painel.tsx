@@ -45,7 +45,7 @@ import { BrandMark, BrandLoadingScreen } from "@/components/Brand";
 import { AppBackground } from "@/components/AppBackground";
 import { backgroundUrl, BG_PLAIN, DEFAULT_HOME_BG } from "@/lib/backgrounds";
 import { Button } from "@/components/ui/button";
-import { AndroidBillingNotice } from "@/components/AndroidBillingNotice";
+import { GooglePlayPlanPicker } from "@/components/GooglePlayPlanPicker";
 import { useShouldUsePlayBilling } from "@/lib/android-app";
 import { cn } from "@/lib/utils";
 import { brl } from "@/lib/format";
@@ -888,7 +888,7 @@ function SubscriptionBlockedScreen({
           Peça para o administrador da barbearia regularizar a assinatura.
         </p>
       ) : showPlayBilling ? (
-        <AndroidBillingNotice className="mt-6 w-full" />
+        <GooglePlayPlanPicker accessToken={accessToken} />
       ) : awaitingConfirmation && !showPlansAnyway ? (
         <div className="mt-6 w-full rounded-xl border border-border bg-secondary/40 p-4">
           <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground" />
