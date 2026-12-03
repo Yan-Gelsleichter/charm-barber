@@ -42,6 +42,18 @@ function TermosPage() {
           estipuladas no ato da contratação).
         </p>
         <p>
+          <span className="font-semibold text-foreground">Assinatura pelo site e pelo app Android:</span>{" "}
+          quando você assina a plataforma pelo site (no navegador ou pelo ícone salvo na tela inicial), a
+          cobrança é feita pelo Mercado Pago, mês a mês, podendo ser cancelada a qualquer momento, como
+          descrito acima. Quando a assinatura é feita de dentro do app Android baixado na Play Store, os
+          planos Semestral e Anual usam o sistema de parcelamento do Google Play: o valor é dividido em
+          parcelas mensais com um compromisso real de 6 ou 12 meses. Nesse caso, cancelar antes do fim do
+          compromisso não interrompe as parcelas já combinadas — elas continuam sendo cobradas normalmente
+          até completar o período, e o cancelamento só passa a valer (parando novas cobranças) depois que
+          esse prazo termina. O plano Mensal no app Android não tem esse compromisso e pode ser cancelado a
+          qualquer momento, como no site.
+        </p>
+        <p>
           <span className="font-semibold text-foreground">Propriedade intelectual:</span> todo o design,
           código, marca e identidade visual do APP BARBEARIAS são protegidos e pertencem exclusivamente aos
           criadores da plataforma, sendo proibida a sua reprodução sem autorização prévia.
