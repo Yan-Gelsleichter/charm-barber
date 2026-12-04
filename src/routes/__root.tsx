@@ -145,6 +145,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
+      // Pré-requisito técnico do futuro app Android (TWA): o Chrome só trata
+      // o site como "instalável" (e o TWA só funciona) se existir esse
+      // arquivo. Não muda nada na navegação normal pelo navegador.
+      { rel: "manifest", href: "/manifest.webmanifest" },
       // Ícone usado quando o site é adicionado à Tela de Início (iPhone/iPad).
       { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
       // Favicon "normal" (aba do navegador) e ícones maiores reaproveitáveis
