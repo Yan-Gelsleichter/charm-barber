@@ -158,7 +158,13 @@ function ComecarPage() {
           />
         </div>
         <Button type="submit" variant="hero" size="lg" className="w-full" disabled={loading}>
-          {loading ? <Loader2 className="animate-spin" /> : "Começar meu teste grátis"}
+          {loading ? (
+            <Loader2 className="animate-spin" />
+          ) : intent === "assinar" ? (
+            "Continuar assinatura"
+          ) : (
+            "Começar meu teste grátis"
+          )}
         </Button>
 
         <div className="space-y-3 text-center text-xs text-muted-foreground">

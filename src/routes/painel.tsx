@@ -736,12 +736,12 @@ const PLATFORM_PLAN_INFO: Record<
   semiannual: {
     label: "Semestral",
     price: 49,
-    caption: "equivalente a R$ 294,00 a cada 6 meses · compromisso de 6 meses",
+    caption: `Equivalente a ${brl(294)} a cada 6 meses · compromisso de 6 meses`,
   },
   yearly: {
     label: "Anual",
     price: 39,
-    caption: "equivalente a R$ 468,00/ano · compromisso de 12 meses",
+    caption: `Equivalente a ${brl(468)}/ano · compromisso de 12 meses`,
   },
 };
 
