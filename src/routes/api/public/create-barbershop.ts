@@ -101,6 +101,9 @@ export const Route = createFileRoute("/api/public/create-barbershop")({
               business_name: parsed.data.business_name,
               is_admin: true,
               barbershop_id: barbershopId,
+              // Cor padrão do tema pra barbearia nova (o admin pode trocar
+              // depois em Perfil > Cor primária).
+              primary_color: "#eab308",
             })
             .select("id")
             .single();
