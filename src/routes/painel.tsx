@@ -226,8 +226,14 @@ function PainelPage() {
   useEffect(() => {
     if (appliedDefaultTabRef.current || loading || !barber) return;
     appliedDefaultTabRef.current = true;
+    // As duas exceções (`mp`/`assinar`) valem em qualquer plataforma — por
+    // isso são checadas antes de decidir entre celular ou computador, não
+    // só dentro do caminho do celular (já aconteceu de "cair no caixa"
+    // derrubar o `assinar=1` da URL no computador por faltar essa checagem
+    // aqui fora).
+    if (mp || assinar) return;
     if (isMobile) {
-      if (!mp && !assinar && tabParam !== "inicio") {
+      if (tabParam !== "inicio") {
         navigate({ to: "/painel", search: { tab: "inicio" }, replace: true });
       }
     } else if (barber.is_admin && (tabParam === undefined || tabParam === "dashboard")) {
